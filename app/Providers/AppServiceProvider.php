@@ -9,30 +9,28 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
         if (
             app()->environment('production') ||
-            str_contains((string) request()->getHost(), 'wasmer.app')
+            (function_exists('request') && request() && str_contains((string) request()->getHost(), 'wasmer.app'))
         ) {
             URL::forceScheme('https');
+        }
+
+        if (app()->runningInConsole()) {
+            return;
         }
 
         $publicStorage = public_path('storage');
         $targetStorage = storage_path('app/public');
 
-        if (!file_exists($targetStorage)) {
+        if (!is_dir($targetStorage)) {
             @mkdir($targetStorage, 0755, true);
         }
 
@@ -40,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
             @symlink($targetStorage, $publicStorage);
         }
 
-        if (config('database.default') === 'sqlite' && !app()->runningInConsole()) {
+        if (config('database.default') === 'sqlite') {
             try {
                 $dbPath = config('database.connections.sqlite.database');
                 if ($dbPath && !file_exists($dbPath)) {
@@ -52,7 +50,7 @@ class AppServiceProvider extends ServiceProvider
                     Artisan::call('db:seed', ['--force' => true]);
                 }
             } catch (\Throwable $e) {
-                // Abaikan jika SQLite belum siap ditulis pada saat tertentu
+                // Abaikan jika SQLite sedang dikunci atau belum siap
             }
         }
     }
