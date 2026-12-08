@@ -31,8 +31,10 @@
                             $imgPath = ltrim((string) $product->image, '/');
                             if (\Illuminate\Support\Str::startsWith($imgPath, ['http://', 'https://'])) {
                                 $imgUrl = $imgPath;
-                            } elseif (\Illuminate\Support\Str::startsWith($imgPath, 'storage/')) {
+                            } elseif (\Illuminate\Support\Str::startsWith($imgPath, ['uploads/', 'storage/'])) {
                                 $imgUrl = asset($imgPath);
+                            } elseif (file_exists(public_path('uploads/products/' . basename($imgPath)))) {
+                                $imgUrl = asset('uploads/products/' . basename($imgPath));
                             } else {
                                 $imgUrl = asset('storage/' . $imgPath);
                             }
@@ -65,8 +67,10 @@
                             $articleImgPath = ltrim((string) $article->image, '/');
                             if (\Illuminate\Support\Str::startsWith($articleImgPath, ['http://', 'https://'])) {
                                 $articleImgUrl = $articleImgPath;
-                            } elseif (\Illuminate\Support\Str::startsWith($articleImgPath, 'storage/')) {
+                            } elseif (\Illuminate\Support\Str::startsWith($articleImgPath, ['uploads/', 'storage/'])) {
                                 $articleImgUrl = asset($articleImgPath);
+                            } elseif (file_exists(public_path('uploads/articles/' . basename($articleImgPath)))) {
+                                $articleImgUrl = asset('uploads/articles/' . basename($articleImgPath));
                             } else {
                                 $articleImgUrl = asset('storage/' . $articleImgPath);
                             }
