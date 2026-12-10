@@ -25,15 +25,18 @@
                     <td>
                         @if($g->image)
                             @php
-                                $imgPath = ltrim((string) $g->image, '/');
-                                if (\Illuminate\Support\Str::startsWith($imgPath, ['http://', 'https://'])) {
-                                    $imgUrl = $imgPath;
-                                } elseif (\Illuminate\Support\Str::startsWith($imgPath, ['uploads/', 'storage/'])) {
-                                    $imgUrl = asset($imgPath);
-                                } elseif (file_exists(public_path('uploads/galleries/' . basename($imgPath)))) {
-                                    $imgUrl = asset('uploads/galleries/' . basename($imgPath));
+                                $rawImg = trim((string) $g->image);
+                                if (\Illuminate\Support\Str::startsWith($rawImg, ['data:image', 'http://', 'https://'])) {
+                                    $imgUrl = $rawImg;
                                 } else {
-                                    $imgUrl = asset('storage/' . $imgPath);
+                                    $imgPath = ltrim($rawImg, '/');
+                                    if (\Illuminate\Support\Str::startsWith($imgPath, ['uploads/', 'storage/'])) {
+                                        $imgUrl = asset($imgPath);
+                                    } elseif (file_exists(public_path('uploads/galleries/' . basename($imgPath)))) {
+                                        $imgUrl = asset('uploads/galleries/' . basename($imgPath));
+                                    } else {
+                                        $imgUrl = asset('storage/' . $imgPath);
+                                    }
                                 }
                             @endphp
                             <img src="{{ $imgUrl }}" width="70" class="rounded" alt="{{ $g->title }}">

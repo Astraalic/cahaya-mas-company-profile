@@ -28,15 +28,18 @@
                     <td>
                         @if($item->image)
                             @php
-                                $imgPath = ltrim((string) $item->image, '/');
-                                if (\Illuminate\Support\Str::startsWith($imgPath, ['http://', 'https://'])) {
-                                    $imgUrl = $imgPath;
-                                } elseif (\Illuminate\Support\Str::startsWith($imgPath, ['uploads/', 'storage/'])) {
-                                    $imgUrl = asset($imgPath);
-                                } elseif (file_exists(public_path('uploads/products/' . basename($imgPath)))) {
-                                    $imgUrl = asset('uploads/products/' . basename($imgPath));
+                                $rawImg = trim((string) $item->image);
+                                if (\Illuminate\Support\Str::startsWith($rawImg, ['data:image', 'http://', 'https://'])) {
+                                    $imgUrl = $rawImg;
                                 } else {
-                                    $imgUrl = asset('storage/' . $imgPath);
+                                    $imgPath = ltrim($rawImg, '/');
+                                    if (\Illuminate\Support\Str::startsWith($imgPath, ['uploads/', 'storage/'])) {
+                                        $imgUrl = asset($imgPath);
+                                    } elseif (file_exists(public_path('uploads/products/' . basename($imgPath)))) {
+                                        $imgUrl = asset('uploads/products/' . basename($imgPath));
+                                    } else {
+                                        $imgUrl = asset('storage/' . $imgPath);
+                                    }
                                 }
                             @endphp
                             <img src="{{ $imgUrl }}" width="60" class="rounded" alt="{{ $item->name }}">
