@@ -8,6 +8,7 @@ use App\Models\Product;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
@@ -81,21 +82,15 @@ class ProductController extends Controller
 
     private function uploadProductImage($file): string
     {
-        $targetDir = public_path("uploads/products");
-        if (!file_exists($targetDir)) {
-            @mkdir($targetDir, 0775, true);
-        }
+        $mime = $file->getMimeType() ?: "image/jpeg";
+        $content = file_get_contents($file->getRealPath());
 
-        $ext = strtolower($file->getClientOriginalExtension() ?: "jpg");
-        $filename = time() . "_" . uniqid() . "." . $ext;
-        $file->move($targetDir, $filename);
-
-        return "uploads/products/" . $filename;
+        return "data:" . $mime . ";base64," . base64_encode($content);
     }
 
     private function deleteProductImage(?string $imagePath): void
     {
-        if (!$imagePath) {
+        if (!$imagePath || Str::startsWith($imagePath, ["data:image", "http://", "https://"])) {
             return;
         }
 

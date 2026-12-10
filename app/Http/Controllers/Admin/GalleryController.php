@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Gallery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class GalleryController extends Controller
 {
@@ -69,21 +70,15 @@ class GalleryController extends Controller
 
     private function uploadGalleryImage($file): string
     {
-        $targetDir = public_path("uploads/galleries");
-        if (!file_exists($targetDir)) {
-            @mkdir($targetDir, 0775, true);
-        }
+        $mime = $file->getMimeType() ?: "image/jpeg";
+        $content = file_get_contents($file->getRealPath());
 
-        $ext = strtolower($file->getClientOriginalExtension() ?: "jpg");
-        $filename = time() . "_" . uniqid() . "." . $ext;
-        $file->move($targetDir, $filename);
-
-        return "uploads/galleries/" . $filename;
+        return "data:" . $mime . ";base64," . base64_encode($content);
     }
 
     private function deleteGalleryImage(?string $imagePath): void
     {
-        if (!$imagePath) {
+        if (!$imagePath || Str::startsWith($imagePath, ["data:image", "http://", "https://"])) {
             return;
         }
 
