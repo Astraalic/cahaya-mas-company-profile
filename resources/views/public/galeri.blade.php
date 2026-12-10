@@ -14,15 +14,18 @@
             <div class="col-md-4">
                 <div class="card card-dark h-100">
                     @php
-                        $imgPath = ltrim((string) $gallery->image, '/');
-                        if (\Illuminate\Support\Str::startsWith($imgPath, ['http://', 'https://'])) {
-                            $imgUrl = $imgPath;
-                        } elseif (\Illuminate\Support\Str::startsWith($imgPath, ['uploads/', 'storage/'])) {
-                            $imgUrl = asset($imgPath);
-                        } elseif (file_exists(public_path('uploads/galleries/' . basename($imgPath)))) {
-                            $imgUrl = asset('uploads/galleries/' . basename($imgPath));
+                        $rawImg = trim((string) $gallery->image);
+                        if (\Illuminate\Support\Str::startsWith($rawImg, ['data:image', 'http://', 'https://'])) {
+                            $imgUrl = $rawImg;
                         } else {
-                            $imgUrl = asset('storage/' . $imgPath);
+                            $imgPath = ltrim($rawImg, '/');
+                            if (\Illuminate\Support\Str::startsWith($imgPath, ['uploads/', 'storage/'])) {
+                                $imgUrl = asset($imgPath);
+                            } elseif (file_exists(public_path('uploads/galleries/' . basename($imgPath)))) {
+                                $imgUrl = asset('uploads/galleries/' . basename($imgPath));
+                            } else {
+                                $imgUrl = asset('storage/' . $imgPath);
+                            }
                         }
                     @endphp
                     <img src="{{ $imgUrl }}" class="img-cover" alt="{{ $gallery->title }}">
