@@ -28,15 +28,18 @@
                 <div class="card card-dark h-100">
                     @if($product->image)
                         @php
-                            $imgPath = ltrim((string) $product->image, '/');
-                            if (\Illuminate\Support\Str::startsWith($imgPath, ['http://', 'https://'])) {
-                                $imgUrl = $imgPath;
-                            } elseif (\Illuminate\Support\Str::startsWith($imgPath, ['uploads/', 'storage/'])) {
-                                $imgUrl = asset($imgPath);
-                            } elseif (file_exists(public_path('uploads/products/' . basename($imgPath)))) {
-                                $imgUrl = asset('uploads/products/' . basename($imgPath));
+                            $rawProductImg = trim((string) $product->image);
+                            if (\Illuminate\Support\Str::startsWith($rawProductImg, ['data:image', 'http://', 'https://'])) {
+                                $imgUrl = $rawProductImg;
                             } else {
-                                $imgUrl = asset('storage/' . $imgPath);
+                                $imgPath = ltrim($rawProductImg, '/');
+                                if (\Illuminate\Support\Str::startsWith($imgPath, ['uploads/', 'storage/'])) {
+                                    $imgUrl = asset($imgPath);
+                                } elseif (file_exists(public_path('uploads/products/' . basename($imgPath)))) {
+                                    $imgUrl = asset('uploads/products/' . basename($imgPath));
+                                } else {
+                                    $imgUrl = asset('storage/' . $imgPath);
+                                }
                             }
                         @endphp
                         <img src="{{ $imgUrl }}" class="img-cover" alt="{{ $product->name }}">
@@ -64,15 +67,18 @@
                 <div class="card card-dark h-100">
                     @if($article->image)
                         @php
-                            $articleImgPath = ltrim((string) $article->image, '/');
-                            if (\Illuminate\Support\Str::startsWith($articleImgPath, ['http://', 'https://'])) {
-                                $articleImgUrl = $articleImgPath;
-                            } elseif (\Illuminate\Support\Str::startsWith($articleImgPath, ['uploads/', 'storage/'])) {
-                                $articleImgUrl = asset($articleImgPath);
-                            } elseif (file_exists(public_path('uploads/articles/' . basename($articleImgPath)))) {
-                                $articleImgUrl = asset('uploads/articles/' . basename($articleImgPath));
+                            $rawArticleImg = trim((string) $article->image);
+                            if (\Illuminate\Support\Str::startsWith($rawArticleImg, ['data:image', 'http://', 'https://'])) {
+                                $articleImgUrl = $rawArticleImg;
                             } else {
-                                $articleImgUrl = asset('storage/' . $articleImgPath);
+                                $articleImgPath = ltrim($rawArticleImg, '/');
+                                if (\Illuminate\Support\Str::startsWith($articleImgPath, ['uploads/', 'storage/'])) {
+                                    $articleImgUrl = asset($articleImgPath);
+                                } elseif (file_exists(public_path('uploads/articles/' . basename($articleImgPath)))) {
+                                    $articleImgUrl = asset('uploads/articles/' . basename($articleImgPath));
+                                } else {
+                                    $articleImgUrl = asset('storage/' . $articleImgPath);
+                                }
                             }
                         @endphp
                         <img src="{{ $articleImgUrl }}" class="img-cover" alt="{{ $article->title }}">
